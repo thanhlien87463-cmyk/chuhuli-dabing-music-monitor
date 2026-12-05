@@ -1,0 +1,1251 @@
+<!doctype html>
+<html lang="zh-CN" data-preset="xiaowu" data-density="comfortable" data-layout="columns" data-font="ink">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>弹唱热报 · 音乐热点监控</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #100f0e;
+  --glow: #211a12;
+  --panel: #171513;
+  --raised: #211e1a;
+  --line: #3a332a;
+  --ink: #f5f1e6;
+  --quiet: #b6ac99;
+  --accent: #ffca2b;
+  --accent-ink: #170f02;
+  --seal: #a33c2e;
+  --system: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --display: "Kaiti SC", STKaiti, KaiTi, "Songti SC", serif;
+  --pad: 15px;
+  --gap: 15px;
+}
+:root[data-preset="paper"] {
+  color-scheme: light;
+  --bg: #f3ede0;
+  --glow: #eadcc5;
+  --panel: #fffaf0;
+  --raised: #f6eddd;
+  --line: #e1d4bf;
+  --ink: #271d14;
+  --quiet: #6e5b47;
+  --accent: #855323;
+  --accent-ink: #fffaf0;
+  --seal: #9c392c;
+}
+:root[data-density="compact"] { --pad: 11px; --gap: 11px; }
+:root[data-font="system"] { --display: var(--system); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 64px; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(ellipse 110% 420px at 100% 0, var(--glow), var(--bg) 82%) no-repeat, var(--bg);
+  color: var(--ink);
+  font: 14px/1.56 var(--system);
+}
+h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+select, button, input { font: inherit; }
+a { color: inherit; text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent-text, var(--accent)); outline-offset: 4px; }
+.shell { width: min(calc(100% - 54px), 1152px); margin-inline: auto; }
+.top { border-bottom: 1px solid var(--line); }
+.top .shell, .brand, .top-tools, .date-tools, .section-head, .group-head, .row-title, .range-controls {
+  display: flex; align-items: center;
+}
+.top .shell { justify-content: space-between; gap: 12px; min-height: 72px; padding-block: 12px; }
+.brand { gap: 10px; }
+.brand h1 { font-size: 17px; font-weight: 700; white-space: nowrap; letter-spacing: .035em; }
+.brand-mark {
+  width: 34px; height: 34px; display: grid; place-items: center; flex: none;
+  background: var(--seal); color: #fff5dc; border-radius: 5px 7px 4px 6px;
+  font: 23px/1 "Kaiti SC", STKaiti, KaiTi, serif; transform: rotate(-5deg);
+  box-shadow: inset 0 0 0 3px var(--seal), inset 0 0 0 4px #fff9d999;
+}
+.top-tools, .date-tools { gap: 7px; flex-wrap: wrap; }
+.control {
+  min-height: 36px; padding: 5px 9px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--panel); color: var(--ink); cursor: pointer;
+}
+.control:disabled { color: var(--quiet); opacity: .5; cursor: default; }
+.control:hover:not(:disabled) { border-color: var(--accent-text, var(--accent)); }
+.date-arrow { min-width: 36px; }
+.date-choice { min-width: 125px; }
+.appearance { position: relative; }
+.appearance summary { list-style: none; padding-inline: 10px; }
+.appearance summary::-webkit-details-marker { display: none; }
+.appearance[open] > summary { border-color: var(--accent-text, var(--accent)); }
+.appearance-panel {
+  position: absolute; z-index: 5; right: 0; top: calc(100% + 8px); min-width: 234px;
+  display: grid; gap: 9px; padding: 14px;
+  border: 1px solid var(--line); border-radius: 9px; background: var(--panel);
+  box-shadow: 0 8px 28px #0004;
+}
+.appearance-panel label { display: grid; grid-template-columns: minmax(0, 1fr) minmax(118px, 1fr); gap: 8px; align-items: center; }
+.appearance-panel input { justify-self: stretch; width: 100%; }
+.appearance-actions { display: flex; gap: 7px; padding-top: 4px; }
+.appearance-feedback { color: var(--quiet); font-size: 11px; }
+.tabs-wrap { position: sticky; z-index: 2; top: 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); max-width: 590px; }
+html:not([data-edition="ai"]) .tabs { grid-template-columns:1fr 1fr 1.3fr 2.8fr; max-width:760px; }
+.tab {
+  min-width: 0; min-height: 49px; padding: 5px 3px; border: 0; border-bottom: 2px solid transparent;
+  background: transparent; color: var(--quiet); font-weight: 650; cursor: pointer;
+  transition: color 160ms, border-color 160ms, background-color 160ms;
+}
+.tab small { margin-left: 7px; color: var(--quiet); font-size: 11px; font-weight: 400; }
+.tab[aria-selected="true"] { border-color: var(--accent); background: var(--raised); color: var(--accent-text, var(--accent)); }
+.tab:focus-visible { outline-offset: -4px; }
+.pane, .card { min-width: 0; animation: none; }
+.pane.appear { animation: enter 190ms ease-out; }
+@keyframes enter { from { opacity: .68; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+.section-head { justify-content: space-between; align-items: flex-end; gap: 9px 18px; flex-wrap: wrap; padding: 26px 0 20px; }
+.section-head h2 {
+  position: relative; padding-bottom: 9px;
+  font: 650 clamp(34px, 4.5vw, 49px)/1.1 var(--display); letter-spacing: .055em;
+}
+.section-head h2::after {
+  content: ""; position: absolute; left: 0; bottom: 0; width: 42px; height: 3px;
+  background: var(--accent); border-radius: 50% 3px 45% 2px; transform: rotate(-2deg);
+}
+.section-head .meta { text-align: right; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 9px; }
+.meta, .note { font-size: 12px; color: var(--quiet); font-variant-numeric: tabular-nums; }
+.note { margin: 10px 0; overflow-wrap: anywhere; }
+.empty { padding: 14px var(--pad); color: var(--quiet); font-size: 13px; }
+.music-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
+:root[data-layout="stacked"] .music-grid { grid-template-columns: 1fr; }
+.group-head {
+  justify-content: space-between; flex-wrap: wrap; gap: 5px 10px; padding: var(--pad);
+  border-bottom: 1px solid var(--line); background: var(--raised); border-radius: 8px 8px 0 0;
+}
+.group-head h3 { font-size: 16px; }
+.ranked, .topic-list, .video-list, .chart-tracks { list-style: none; padding: 0; }
+.ranked li, .topic-list li, .video-list li { padding: var(--pad); }
+.ranked li + li, .topic-list li + li, .video-list li + li, .chart-tracks li + li { border-top: 1px solid var(--line); }
+.row-title { justify-content: space-between; gap: 8px; align-items: flex-start; }
+.row-title > div { min-width: 0; }
+.row-title h4 { margin: 0; font-size: 15px; line-height: 1.35; overflow-wrap: anywhere; }
+.song-action {
+  flex: none; padding: 5px 7px; border: 1px solid var(--line); border-radius: 5px;
+  text-decoration: none; font-size: 11px; color: var(--ink);
+}
+.song-action.heard { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+.ranks { color: var(--accent-text, var(--accent)); font-size: 11px; margin: 5px 0 3px; }
+.ranks a { color: inherit; text-decoration: none; }
+.ranks a:hover { text-decoration: underline; }
+.song-detail { color: var(--quiet); font-size: 12px; margin-block: 3px; }
+.playback { font-size: 11px; color: var(--quiet); }
+.playback.heard { color: var(--accent-text, var(--accent)); font-weight: 650; }
+.mobile-groups { display: none; }
+.chart-box { margin-top: 13px; }
+.chart-box > summary, .sources > summary, .source-guide > summary { cursor: pointer; padding: 12px var(--pad); }
+.chart-box > summary span { margin-left: 6px; }
+.chart-content { padding: 0 var(--pad) var(--pad); }
+.range-controls { gap: 8px; align-items: stretch; flex-wrap: wrap; }
+.range-controls > * { flex: 1 1 140px; min-width: 0; }
+.chart-caption { margin-top: 10px; }
+.chart-tracks { margin-top: 6px; max-height: 420px; overflow: auto; }
+.chart-tracks li { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px; padding: 6px 2px; }
+.chart-tracks li span:last-child { overflow-wrap: anywhere; }
+.chart-rank { color: var(--accent-text, var(--accent)); font-variant-numeric: tabular-nums; }
+.topic-list li, .video-list li {
+  display: grid; align-items: start; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px;
+}
+.topic-list li { align-items: center; }
+.topic-list li:first-child { border-left: 3px solid var(--accent); border-radius: 8px 8px 0 0; }
+.topic-name, .video-name { font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+.ext { text-decoration: none; }
+.ext:hover { color: var(--accent-text, var(--accent)); text-decoration: underline; }
+.ext::after { content: " ↗"; font-size: 12px; color: var(--accent-text, var(--accent)); }
+.topic-aside { display: grid; grid-template-columns: minmax(72px, auto) minmax(0, 1fr); column-gap: 18px; align-items: center; }
+.topic-aside .meta { overflow-wrap: anywhere; }
+.topic-count { font-size: 26px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.topic-count small { font-size: 11px; color: var(--quiet); font-weight: 400; }
+.topic-list li:first-child .topic-count { color: var(--accent-text, var(--accent)); }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.stats div { padding-inline: 8px; min-width: 0; }
+.stats div + div { border-left: 1px solid var(--line); }
+.stats dt { color: var(--quiet); font-size: 11px; }
+.stats dd { font-size: clamp(14px, 2vw, 20px); line-height: 1.3; margin-top: 2px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stats div:first-child dd { color: var(--accent-text, var(--accent)); }
+.video-status, .reason { margin-top: 4px; }
+.video-status[data-kind="new"] { color: var(--accent-text, var(--accent)); }
+.sources { margin: 22px 0 28px; background: transparent; }
+.source-body { padding: 1px var(--pad) var(--pad); }
+.source-links { padding-left: 19px; }
+.source-links a { color: var(--accent-text, var(--accent)); }
+.source-guide { margin-top: 16px; }
+.source-guide .note { margin: 0 0 10px; }
+.source-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 16px; }
+.source-grid > div { border-top: 1px solid var(--line); padding: 8px 0; }
+.source-grid dt { font-weight: 650; }
+.source-grid dd { color: var(--quiet); margin-top: 3px; }
+.source-guide a { color: var(--accent-text, var(--accent)); }
+#archive-empty { margin-top: 25px; }
+@media (max-width: 800px) {
+  .shell { width: calc(100% - 34px); }
+}
+@media (max-width: 650px) {
+  .shell { width: calc(100% - 26px); }
+  .top .shell { flex-wrap: wrap; gap: 8px; }
+  .brand h1 { font-size: 15px; }
+  .brand-mark { width: 29px; height: 29px; font-size: 20px; }
+  .date-arrow { min-width: 32px; }
+  .date-choice { min-width: 110px; }
+  .tabs { max-width: none; }
+  .section-head { padding: 20px 0 17px; }
+  .section-head .meta { text-align: left; }
+  .music-grid, .topic-list li, .video-list li, .source-grid { grid-template-columns: 1fr; }
+  .mobile-groups { display: flex; gap: 6px; margin-bottom: 10px; }
+  .mobile-groups a { flex: 1; border: 1px solid var(--line); padding: 7px 3px; text-align: center; border-radius: 5px; text-decoration: none; font-size: 12px; }
+  .topic-list li, .video-list li { gap: 8px; }
+  .topic-count { font-size: 21px; }
+  .stats { border-block: 1px solid var(--line); padding-block: 7px; }
+  .stats div { padding-inline: 5px; }
+  .stats div:first-child { padding-left: 0; }
+  .stats dd { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* The edition cover and its four photographic faces. */
+:root {
+  --bg:#121314; --panel:#18191b; --raised:#202123; --line:#393a39; --ink:#f2eee5; --quiet:#b5b4ad;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+:root[data-preset="paper"] { --bg:#f4f0e8; --panel:#faf7f1; --raised:#ebe6dc; --line:#ccc7bd; --ink:#222323; --quiet:#625e58; }
+body { background:var(--bg); }
+.shell { width:min(calc(100% - 80px),1264px); }
+.top .shell { min-height:66px; }
+.brand h1 { letter-spacing:.09em; }
+.signal { width:32px; height:28px; display:flex; align-items:center; gap:3px; }
+.signal i { width:4px; height:29%; background:var(--accent-text,var(--accent)); border-radius:2px; }
+.signal i:nth-child(2) { height:70%; } .signal i:nth-child(3) { height:96%; } .signal i:nth-child(4) { height:56%; }
+.appearance { z-index:6; }
+.edition { padding:clamp(20px,3.7vw,60px) 0 0; }
+.edition-spread { display:grid; grid-template-columns:0.9fr 1.25fr; align-items:center; gap:4%; }
+.edition-copy { padding:12px 0 22px; }
+.edition-date,.stage-caption { font:12px/1.6 var(--mono); letter-spacing:.08em; }
+.edition-date { display:flex; gap:10px; align-items:center; color:var(--quiet); }
+.on-air { width:8px; height:8px; border-radius:50%; background:var(--accent-text,var(--accent)); }
+#edition-period { border-left:1px solid var(--line); padding-left:10px; font-family:var(--system); }
+.edition-lead { color:var(--accent-text,var(--accent)); font:650 15px/1.4 var(--system); margin-top:23px; }
+#edition-heading { font-family:var(--system); letter-spacing:-.045em; font-size:clamp(45px,5.3vw,80px); font-weight:800; line-height:1.13; margin:8px 0 14px; overflow-wrap:anywhere; text-wrap:balance; }
+#edition-heading.long-title { font-size:clamp(29px,3.25vw,50px); }
+#edition-heading.cabin-title { display:flex; align-items:center; gap:.2em; white-space:nowrap; }
+.cabin-title::after { content:""; flex:none; width:1.5em; height:1.5em; border-radius:50%; background:center / contain no-repeat url("cabin-logo.jpg"); }
+.edition-detail { font-size:14px; line-height:1.7; margin-top:9px; color:var(--quiet); max-width:40em; overflow-wrap:anywhere; }
+.edition-open { margin-top:30px; background:var(--ink); border:0; border-radius:30px; color:var(--bg); font-weight:650; padding:10px 16px; cursor:pointer; }
+.edition-open span { margin-left:15px; }
+.gallery-stage { --edge:min(28vw,345px); position:relative; isolation:isolate; display:grid; place-items:center; height:clamp(345px,35vw,472px); perspective:1350px; overflow:hidden; touch-action:pan-y; cursor:grab; color:#eae5da; background:radial-gradient(ellipse at 55% 80%,#79503970 0%,transparent 61%),#222222; }
+.gallery-stage[data-face="1"] { background:radial-gradient(ellipse at 55% 80%,#3d568c99,transparent 62%),#181c24; }
+.gallery-stage[data-face="2"] { background:radial-gradient(ellipse at 55% 80%,#80524999,transparent 62%),#221b1b; }
+.gallery-stage[data-face="3"] { background:radial-gradient(ellipse at 55% 80%,#45665d99,transparent 62%),#171f1e; }
+.gallery-stage:before { content:""; position:absolute; left:21%; right:16%; bottom:6%; height:8%; border-radius:50%; background:#0008; filter:blur(12px); pointer-events:none; }
+.cube-frame,.cube,.cube-face { width:var(--edge); height:var(--edge); transform-style:preserve-3d; }
+.cube-frame { transform:translateZ(calc(-1 * var(--gallery-radius,.5) * var(--edge))) rotateX(-3deg) rotateY(-12deg); }
+.cube { position:relative; transform:rotateY(var(--turn,0deg)); transition:transform 720ms cubic-bezier(.22,.76,.16,1); }
+.cube-face { position:absolute; inset:0; background-size:cover; background-position:center; backface-visibility:hidden; transform:rotateY(calc(var(--face) * var(--gallery-step,90deg))) translateZ(calc(var(--gallery-radius,.5) * var(--edge))); box-shadow:inset 0 0 0 .7px #ffffff38; }
+.cube-face:after { content:""; position:absolute; inset:0; background:#18120b; opacity:.38; transition:opacity 720ms; }
+.cube-face.current:after { opacity:0; }
+.art-charts { background-image:url("charts.jpg"); }
+.art-rising { background-image:url("rising.jpg"); }
+.art-requests { background-image:url("requests.jpg"); }
+.art-covers { background-image:url("covers.jpg"); }
+.art-cabin { background-image:url("cabin.jpg"); }
+.gallery-stage[data-face="4"] { background:radial-gradient(ellipse at 53% 75%,#99662d80,transparent 62%),#211c19; }
+.stage-caption { position:absolute; bottom:9px; left:14px; right:14px; display:flex; justify-content:space-between; color:#dedad2; font-size:10px; }
+.gallery-foot,.contact-sheet,.turn-buttons { display:flex; align-items:center; }
+.gallery-foot { margin-top:18px; padding:0 0 20px; justify-content:space-between; gap:14px; }
+.contact-sheet { gap:7px; flex-wrap:wrap; }
+.contact-sheet button,.turn-buttons button { background:transparent; color:var(--quiet); border:1px solid var(--line); cursor:pointer; }
+.contact-sheet button { display:flex; align-items:center; gap:8px; padding:4px 11px 4px 4px; font-size:12px; border-radius:3px; }
+.contact-sheet button[aria-pressed="true"] { color:var(--ink); border-color:var(--accent-text,var(--accent)); background:var(--raised); }
+.thumb { width:36px; height:32px; background-size:cover; background-position:center; }
+.turn-buttons { gap:6px; }
+.turn-buttons button { border-radius:50%; height:38px; width:38px; font:18px/1 var(--system); color:var(--ink); }
+.turn-buttons button:hover,.contact-sheet button:hover { border-color:var(--quiet); }
+.tabs-wrap { border-top:1px solid var(--line); }
+.section-head h2 { font-size:clamp(28px,3vw,42px); }
+.card,.group-head { border-radius:3px; }
+.control,.song-action { border-radius:4px; }
+.source-guide { margin-top:28px; }
+@media(max-width:760px) {
+  .shell { width:calc(100% - 32px); }
+  .edition-spread { grid-template-columns:1fr; gap:4px; }
+  .edition-copy { padding:0 0 14px; }
+  .edition-lead { margin-top:11px; font-size:12px; }
+  #edition-heading { font-size:clamp(36px,7vw,58px); margin:6px 0 7px; }
+  .edition-open { margin-top:12px; padding:7px 13px; }
+  .edition-detail { font-size:12px; margin-top:3px; }
+  .gallery-stage { --edge:min(58vw,275px); height:clamp(224px,75vw,350px); }
+  .edition { padding-top:16px; }
+  .gallery-foot { gap:6px; margin-top:9px; padding-bottom:12px; }
+  .contact-sheet { display:grid; grid-template-columns:repeat(var(--chapters,4),minmax(0,1fr)); gap:3px; flex:1; }
+  .contact-sheet:has(.cabin-only) { grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,2.3fr); }
+  .contact-sheet button { padding:4px; justify-content:center; font-size:11px; gap:4px; }
+  .thumb { width:20px; height:23px; }
+  .turn-buttons { display:none; }
+}
+@media(max-width:480px) { .contact-sheet button { flex-direction:column; } .tab small { display:block; margin-left:0; } }
+@media(max-width:390px) { .contact-sheet:has(.cabin-only) { grid-template-columns:repeat(4,minmax(0,1fr)); } .contact-sheet button.cabin-only { grid-column:1 / -1; flex-direction:row; } .thumb { width:14px; } .edition-date { font-size:11px; } }
+@media(prefers-reduced-motion:reduce) { .cube,.cube-face:after { transition:none; } }
+[data-edition="ai"] .tabs { grid-template-columns: repeat(4, 1fr); max-width: 680px; }
+[data-edition="ai"] .gallery-stage { height: clamp(260px, 28vw, 380px); --edge: min(23vw, 290px); }
+.ai-cube-face { display:grid; align-content:center; padding:9%; color:#ffe9c4; background: repeating-linear-gradient(0deg,#0000 0 25px,#ffffff0d 25px 26px), linear-gradient(135deg,#34251b,#151515 84%); }
+.ai-cube-face strong { font: 700 clamp(26px, 5vw, 72px)/1 var(--mono); overflow-wrap:anywhere; }
+.ai-cube-face span { margin-top:10px; border-top:1px solid currentColor; padding-top:9px; font-size:clamp(10px, 1.3vw, 16px); }
+.ai-cube-face:nth-child(2) { color:#d5e4ff; background-color:#293d60; background-image:linear-gradient(135deg,#354c76,#161e2c); }
+.ai-cube-face:nth-child(3) { color:#ffe1dc; background-image:linear-gradient(135deg,#623f3a,#291b19); }
+.ai-cube-face:nth-child(4) { color:#d0eee4; background-image:linear-gradient(135deg,#304f45,#15241f); }
+.ai-resets { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--gap); }
+[data-layout="stacked"] .ai-resets { grid-template-columns:1fr; }
+.ai-reset { border-top:2px solid var(--accent); }
+.ai-reset .group-head .meta { overflow-wrap:anywhere; }
+.ai-event, .ai-reset-note { padding:var(--pad); }
+.ai-event + .ai-event { border-top:1px solid var(--line); }
+.ai-event h4 { color:var(--accent-text,var(--accent)); font-size:15px; margin:0 0 4px; }
+.ai-event p + p { margin-top:4px; }
+.ai-event a { display:inline-block; margin:8px 16px 0 0; }
+.ai-news-filter { display:flex; align-items:center; flex-wrap:wrap; gap:9px; margin:0 0 12px; }
+.ai-news-filter input { flex:1 1 210px; max-width:360px; cursor:text; }
+.ai-news { list-style:none; padding:0; }
+.ai-news li { padding:12px var(--pad); display:grid; grid-template-columns:60px minmax(0,1fr); column-gap:14px; }
+.ai-news li + li { border-top:1px solid var(--line); }
+.ai-news time { color:var(--accent-text,var(--accent)); font:13px/1.9 var(--mono); }
+.ai-news a { color:var(--ink); font-size:15px; font-weight:650; overflow-wrap:anywhere; }
+.ai-news .meta { margin-top:3px; }
+.ai-news-date { padding:10px var(--pad); border-block:1px solid var(--line); background:var(--raised); font-size:14px; }
+@media(max-width:760px) {
+  [data-edition="ai"] .gallery-stage { --edge:min(43vw,175px); height:clamp(165px,53vw,235px); }
+  .ai-resets { grid-template-columns:1fr; }
+  .ai-news li { grid-template-columns:47px minmax(0,1fr); gap:7px; }
+}
+@media(max-width:480px) { [data-edition="ai"] .tab small { display:block; margin-left:0; } }
+.day-platforms,.daily-songs { margin-bottom:20px; }
+.daily-songs .ranked { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr)); }
+.daily-songs .ranked li { padding:12px 16px;border-top:1px solid var(--line); }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="shell">
+    <div class="brand"><span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><h1>且曼学院</h1></div>
+    <div class="top-tools">
+      <div class="date-tools" role="group" aria-label="日报归档">
+        <button class="control date-arrow" id="older" type="button" aria-label="上一份日报" title="上一份日报">‹</button>
+        <select class="control date-choice" aria-label="查看日报日期" id="date-choice"></select>
+        <button class="control date-arrow" id="newer" type="button" aria-label="下一份日报" title="下一份日报">›</button>
+      </div>
+      <details class="appearance">
+        <summary class="control">外观</summary>
+        <div class="appearance-panel">
+          <label>配色 <select class="control" id="theme-preset"><option value="xiaowu">墨黑</option><option value="paper">米纸</option></select></label>
+          <label>强调色 <input class="control" aria-label="强调色" id="theme-accent" type="color"></label>
+          <label>留白 <select class="control" id="theme-density"><option value="comfortable">舒展</option><option value="compact">紧凑</option></select></label>
+          <label>音乐版式 <select class="control" id="theme-layout"><option value="columns">并排</option><option value="stacked">纵排</option></select></label>
+          <label>标题 <select class="control" id="theme-font"><option value="ink">书写风格</option><option value="system">系统字体</option></select></label>
+          <div class="appearance-actions"><button type="button" class="control" id="theme-reset">恢复默认</button><button type="button" class="control" id="theme-export">导出外观</button></div>
+          <p class="appearance-feedback" id="theme-feedback" aria-live="polite">导出后可以在别的电脑沿用。</p>
+        </div>
+      </details>
+    </div>
+  </div>
+</header>
+<section class="edition shell" id="edition" aria-label="本期播报画廊" hidden>
+  <div class="edition-spread">
+    <div class="edition-copy">
+      <p class="edition-date"><span class="on-air" aria-hidden="true"></span><time id="edition-time"></time><span id="edition-period"></span></p>
+      <div id="edition-text" aria-live="polite" aria-atomic="true">
+        <p class="edition-lead" id="edition-lead"></p>
+        <h2 id="edition-heading"></h2>
+        <p class="edition-detail" id="edition-detail"></p>
+      </div>
+      <button class="edition-open" id="edition-open" type="button">阅读本栏 <span aria-hidden="true">↘</span></button>
+    </div>
+    <div class="gallery-stage" id="gallery-stage" tabindex="0" aria-label="栏目封面，可滚动鼠标、横滑或按方向键翻面">
+      <div class="cube-frame"><div class="cube" id="cube" aria-hidden="true">
+        <div class="cube-face art-charts" style="--face:0"></div><div class="cube-face art-rising" style="--face:1"></div>
+        <div class="cube-face art-requests" style="--face:2"></div><div class="cube-face art-covers" style="--face:3"></div>
+        <div class="cube-face art-cabin cabin-only" style="--face:4"></div>
+      </div></div>
+      <div class="stage-caption" aria-hidden="true"><span>栏目配图</span><span id="face-count">01 / 05</span></div>
+    </div>
+  </div>
+  <div class="gallery-foot">
+    <div class="contact-sheet" role="group" aria-label="选择播报栏目">
+      <button type="button" data-slide="0"><span class="thumb art-charts"></span>多榜热歌</button>
+      <button type="button" data-slide="1"><span class="thumb art-rising"></span>飙升新声</button>
+      <button type="button" data-slide="2"><span class="thumb art-requests"></span>热词与话题</button>
+      <button type="button" data-slide="3"><span class="thumb art-covers"></span>弹唱现场</button>
+      <button class="cabin-only" type="button" data-slide="4"><span class="thumb art-cabin"></span><span>热点音乐监视所<wbr>（大冰的小屋）</span></button>
+    </div>
+    <div class="turn-buttons"><button id="gallery-prev" type="button" aria-label="上一面">←</button><button id="gallery-next" type="button" aria-label="下一面">→</button></div>
+  </div>
+</section>
+<div class="tabs-wrap" id="navigation">
+  <nav class="shell" aria-label="日报板块">
+    <div class="tabs" role="tablist" aria-label="日报板块">
+      <button class="tab" id="tab-music" role="tab" aria-controls="music" type="button">音乐 <small></small></button>
+      <button class="tab" id="tab-topics" role="tab" aria-controls="topics" type="button">话题 <small></small></button>
+      <button class="tab" id="tab-video" role="tab" aria-controls="video" type="button">弹唱现场 <small></small></button>
+      <button class="tab" id="tab-cabin" role="tab" aria-controls="cabin" type="button">热点音乐监视所<wbr>（大冰的小屋） <small></small></button>
+    </div>
+  </nav>
+</div>
+<main class="shell">
+  <p id="archive-empty" class="card empty" hidden>还没有日报。运行 Skill 生成第一份日报后，这里会出现可切换的日期。</p>
+  <section id="music" class="pane" role="tabpanel" aria-labelledby="tab-music" tabindex="0"></section>
+  <section id="topics" class="pane" role="tabpanel" aria-labelledby="tab-topics" tabindex="0" hidden></section>
+  <section id="video" class="pane" role="tabpanel" aria-labelledby="tab-video" tabindex="0" hidden></section>
+  <section id="cabin" class="pane" role="tabpanel" aria-labelledby="tab-cabin" tabindex="0" hidden></section>
+  <details class="card source-guide" id="source-guide">
+    <summary>弹唱选题与信息源</summary>
+    <div class="source-body">
+      <p class="note">面向百万粉丝弹唱账号选题。抖音、汽水音乐、网易云音乐并列观察，B 站原帖补查日内播放变化。</p>
+      <dl class="source-grid">
+        <div><dt>起势新歌</dt><dd>先看原声与分享，再核副歌或可演唱段落。<a href="https://xingyuan.beer/board/douyin/douyin-music-rise" target="_blank" rel="noopener">抖音飙升</a> · <a href="https://music.163.com/discover/toplist?id=18176153161" target="_blank" rel="noopener">网易云实时分享</a> · <a href="https://music.163.com/discover/toplist?id=5338990334" target="_blank" rel="noopener">潜力爆款</a></dd></div>
+        <div><dt>老歌翻红</dt><dd>用原发行时间和近期弹唱作品确认，K 歌榜补曲库。<a href="https://www.bilibili.com/v/popular/music" target="_blank" rel="noopener">B 站音乐二创</a> · <a href="https://www.shazam.com/charts/top-200/china" target="_blank" rel="noopener">Shazam 中国识曲</a> · <a href="https://kg.qq.com/" target="_blank" rel="noopener">全民 K 歌</a></dd></div>
+        <div><dt>同行样本</dt><dd>把近期弹唱原帖和同作者的同类作品比较，关注开唱时点和可连续更新的栏目。<a href="https://www.douyin.com/search/%E5%BC%B9%E5%94%B1" target="_blank" rel="noopener">抖音弹唱</a> · <a href="https://okdata.online/zh/tools/hot-search/douyin/videos-low-fan/" target="_blank" rel="noopener">低粉作品线索</a> · <a href="https://bz.feigua.cn/" target="_blank" rel="noopener">飞瓜 B 站</a></dd></div>
+        <div><dt>点歌与关注转化</dt><dd>评论和直播留意点歌、求完整版和求指定版本。有账号后台数据时，看同一时间窗的每千次播放新增关注。<a href="https://creator.douyin.com/" target="_blank" rel="noopener">抖音创作者中心</a></dd></div>
+      </dl>
+      <p><a href="references/sources.md">完整信源清单与核验口径</a></p>
+    </div>
+  </details>
+  <details class="card sources" id="sources" hidden><summary>榜单与取数说明</summary><div class="source-body"></div></details>
+</main>
+<script type="application/json" id="workbench-data">__WORKBENCH_DATA__</script>
+<script>
+(() => {
+  'use strict';
+
+  const byId = (id) => document.getElementById(id);
+  const payload = JSON.parse(byId('workbench-data').textContent);
+  const reports = payload.reports.slice().sort((left, right) => right.date.localeCompare(left.date));
+  const ai = payload.edition === 'ai';
+  const aiChapters = [
+    {name:'Token 重置', pane:'resets'}, {name:'今日午前', pane:'today'},
+    {name:'昨日动态', pane:'yesterday'}, {name:'AIHot 精选', pane:'selected'},
+  ];
+  const ids = ai ? aiChapters.map(chapter => chapter.pane) : ['music', 'topics', 'video', 'cabin'];
+  if (ai) {
+    document.querySelectorAll('.cabin-only').forEach(node => node.remove());
+    document.documentElement.dataset.edition = 'ai';
+    document.querySelector('.brand h1').textContent = 'AI 热点资讯监视台';
+    byId('theme-layout').parentNode.firstChild.textContent = '卡片版式 ';
+    byId('source-guide').remove();
+    byId('sources').querySelector('summary').textContent = '资讯来源与取数时间';
+    const tablist = document.querySelector('.tabs');
+    tablist.replaceChildren();
+    for (const id of ['music', 'topics', 'video', 'cabin']) byId(id).remove();
+    aiChapters.forEach(({name, pane}) => {
+      const tab = el('button', 'tab', name + ' ');
+      tab.type = 'button';
+      tab.id = 'tab-' + pane;
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', pane);
+      tab.append(el('small'));
+      tablist.append(tab);
+      const section = el('section', 'pane');
+      section.id = pane;
+      section.setAttribute('role', 'tabpanel');
+      section.setAttribute('aria-labelledby', tab.id);
+      section.tabIndex = 0;
+      section.hidden = true;
+      byId('sources').before(section);
+    });
+    document.querySelectorAll('[data-slide]').forEach((button, index) => {
+      button.textContent = aiChapters[index].name;
+    });
+    [...byId('cube').children].forEach((face) => face.className = 'cube-face ai-cube-face');
+    document.querySelector('.stage-caption > span').textContent = '日报栏目';
+  }
+  const categories = {multi: '多榜热门', rising: '飙升与新进', bgm: '配乐 BGM'};
+  const themeFields = ['preset', 'density', 'layout', 'font', 'accent'];
+  const themeChoices = {preset: ['xiaowu', 'paper'], density: ['comfortable', 'compact'], layout: ['columns', 'stacked'], font: ['ink', 'system']};
+  const presetAccent = {xiaowu: '#f7b960', paper: '#894312'};
+  const tabs = ids.map((id) => byId('tab-' + id));
+  const dateChoice = byId('date-choice');
+  const older = byId('older');
+  const newer = byId('newer');
+  let activeDay;
+  let activePane;
+
+  function el(tag, className, contents) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (contents !== undefined && contents !== null) node.textContent = contents;
+    return node;
+  }
+
+  function link(url, name, className) {
+    try {
+      const destination = new URL(url);
+      if (!['http:', 'https:'].includes(destination.protocol) || destination.username || destination.password) {
+        return el('span', '', name);
+      }
+      const item = el('a', className, name);
+      item.href = destination.href;
+      item.target = '_blank';
+      item.rel = 'noopener noreferrer';
+      return item;
+    } catch {
+      return el('span', '', name);
+    }
+  }
+
+  function showDateTime(value, prefix = '') {
+    if (!value) return '';
+    const rendered = String(value).replace('T', ' ').replace(/(?:Z|[+-]\d{2}:\d{2})$/, '');
+    return prefix + rendered.replace(/(\d{2}:\d{2}):\d{2}(?:\.\d+)?$/, '$1');
+  }
+
+  function displayCount(value) {
+    return typeof value === 'number' ? value.toLocaleString('zh-CN') : String(value ?? '');
+  }
+
+  function header(title, report, count) {
+    const heading = el('header', 'section-head');
+    heading.append(el('h2', '', title), el('p', 'meta', count + (report.updated_at ? ' · ' + showDateTime(report.updated_at, '复跑 ') : '')));
+    return heading;
+  }
+
+  function addNote(target, text) {
+    if (text) target.append(el('p', 'note', text));
+  }
+
+  function aiRows(report, pane) {
+    if (pane === 'selected') return report.news.filter(item => item.selected);
+    return report.news.filter(item => item.published_at.startsWith(report.date) === (pane === 'today'));
+  }
+
+  function aiWindowLabel(report) {
+    const yesterday = new Date(Date.parse(report.date) - 86400000).toISOString().slice(5, 10).replace('-', '/');
+    return yesterday + ' 00:00 至 ' + report.date.slice(5).replace('-', '/') + ' 12:00 · 北京时间';
+  }
+
+  function activeReset(report) {
+    const events = report.resets.filter(monitor => monitor.status === 'checked').flatMap(monitor =>
+      monitor.events.map(event => ({...event, service:monitor.service})));
+    const start = Date.parse(report.date + 'T00:00:00+08:00') - 86400000;
+    const now = Date.parse(report.updated_at);
+    return events.find(event => Date.parse(event.announced_at) >= start && event.status === 'confirmed')
+      || events.find(event => event.status === 'announced')
+      || events.find(event => event.status === 'confirmed' && Date.parse(event.expires_at) > now);
+  }
+
+  function drawResets(report) {
+    const pane = byId('resets');
+    const checked = report.resets.filter(monitor => monitor.status === 'checked').length;
+    pane.replaceChildren(header('Token 重置', report, '已核对 ' + checked + '/' + report.resets.length + ' 个平台'));
+    addNote(pane, '北京时间。公告时间、实际生效时间和可领取截止时间分别显示。');
+    const grid = el('div', 'ai-resets');
+    for (const monitor of report.resets) {
+      const card = el('article', 'card ai-reset');
+      const heading = el('div', 'group-head');
+      heading.append(el('h3', '', monitor.service), el('p', 'meta', showDateTime(monitor.checked_at, '核对 ')));
+      card.append(heading, el('p', 'ai-reset-note', monitor.notice));
+      for (const event of monitor.events) {
+        const block = el('div', 'ai-event');
+        const status = {confirmed:event.kind === 'card' ? '已发重置卡' : '已确认重置', announced:'已预告，待生效', estimated:'推算，到账待核'}[event.status];
+        block.append(el('h4', '', status), el('p', '', event.summary), el('p', 'meta', '适用：' + event.scope));
+        for (const [field, label] of [['announced_at','原帖 '], ['effective_at','生效 '], ['expires_at','截止 ']]) {
+          if (event[field]) block.append(el('p', 'meta', showDateTime(event[field], label)));
+        }
+        if (event.original_url) block.append(link(event.original_url, '公告原帖', 'ext'));
+        if (event.claim_url && Date.parse(event.expires_at) > Date.parse(report.updated_at)) {
+          block.append(link(event.claim_url, '官方领取入口', 'ext'));
+        }
+        card.append(block);
+      }
+      const source = el('div', 'ai-event');
+      source.append(link(monitor.url, 'AIHot 监控记录', 'ext'));
+      card.append(source);
+      grid.append(card);
+    }
+    pane.append(grid);
+    return checked;
+  }
+
+  function drawAiNews(report, chapter) {
+    const pane = byId(chapter.pane);
+    const rows = aiRows(report, chapter.pane);
+    pane.replaceChildren(header(chapter.name, report, rows.length + ' 条 · ' + aiWindowLabel(report)));
+    addNote(pane, report.coverage.note);
+    const filter = el('div', 'ai-news-filter');
+    const input = el('input', 'control');
+    input.type = 'search';
+    input.placeholder = '搜索标题、来源或分类';
+    input.setAttribute('aria-label', input.placeholder);
+    const count = el('span', 'meta');
+    count.setAttribute('aria-live', 'polite');
+    filter.append(input, count);
+    const results = el('div', 'card');
+    pane.append(filter, results);
+    function drawMatches() {
+      const query = input.value.trim().toLocaleLowerCase();
+      const matches = rows.filter(row => [row.title, row.source, row.category].join(' ').toLocaleLowerCase().includes(query));
+      results.replaceChildren();
+      count.textContent = '显示 ' + matches.length + ' / ' + rows.length + ' 条';
+      if (!matches.length) results.append(el('p', 'empty', query ? '没有匹配的资讯。' : '本期暂无可展示的资讯。'));
+      let day, list;
+      for (const row of matches) {
+        const dayKey = row.published_at.slice(0, 10);
+        if (day !== dayKey) {
+          day = dayKey;
+          list = el('ul', 'ai-news');
+          results.append(el('h3', 'ai-news-date', day), list);
+        }
+        const item = el('li');
+        const time = el('time', '', row.published_at.slice(11, 16));
+        time.dateTime = row.published_at;
+        const copy = el('div');
+        copy.append(link(row.url, row.title, 'ext'), el('p', 'meta', [row.source, row.category].filter(Boolean).join(' · ')));
+        item.append(time, copy);
+        list.append(item);
+      }
+    }
+    input.addEventListener('input', drawMatches);
+    drawMatches();
+    return rows.length;
+  }
+
+  function songCard(item) {
+    const row = el('li');
+    const identity = el('div');
+    identity.append(el('h4', '', item.title), el('p', 'meta', item.artist));
+    const top = el('header', 'row-title');
+    top.append(identity);
+    const played = item.playback === 'verified' || item.playback === 'earlier';
+    if (item.url) {
+      top.append(link(item.url, item.action || (played ? '试听' : '曲目页'), 'song-action' + (played ? ' heard' : '')));
+    }
+    row.append(top);
+    if (item.ranks?.length) {
+      const evidence = el('p', 'ranks');
+      item.ranks.forEach(({label, rank, url}, index) => {
+        if (index) evidence.append(' · ');
+        evidence.append(link(url, label + (rank ? ' #' + rank : '')));
+      });
+      row.append(evidence);
+    }
+    if (item.summary) row.append(el('p', 'song-detail', item.summary));
+    const tested = {verified: '本轮实播', earlier: '此前实播', unchecked: '未实播'};
+    row.append(el('p', 'playback' + (played ? ' heard' : ''), tested[item.playback] || tested.unchecked));
+    return row;
+  }
+
+  function group(key, title, items) {
+    const surface = el('section', 'card');
+    surface.id = 'category-' + key;
+    const heading = el('header', 'group-head');
+    heading.append(el('h3', '', title), el('span', 'meta', items.length + ' 首'));
+    surface.append(heading);
+    if (items.length) {
+      const list = el('ul', 'ranked');
+      list.append(...items.map(songCard));
+      surface.append(list);
+    } else {
+      surface.append(el('p', 'empty', '本期暂无符合条件的曲目。'));
+    }
+    return surface;
+  }
+
+  function chartDrawer(charts) {
+    const details = el('details', 'chart-box card');
+    const summary = el('summary', '', '展开全部榜单');
+    const total = charts.reduce((count, chart) => count + chart.tracks.length, 0);
+    summary.append(el('span', 'meta', total + ' 条排名'));
+    const content = el('div', 'chart-content');
+    const toolbar = el('div', 'range-controls');
+    const select = el('select', 'control');
+    select.setAttribute('aria-label', '选择榜单');
+    charts.forEach((chart, index) => {
+      const option = el('option', '', chart.name);
+      option.value = String(index);
+      select.append(option);
+    });
+    const search = el('input', 'control');
+    search.type = 'search';
+    search.placeholder = '搜歌名或歌手';
+    search.setAttribute('aria-label', '搜索当前榜单');
+    const caption = el('p', 'meta chart-caption');
+    const list = el('ol', 'chart-tracks');
+    const result = el('p', 'meta');
+    result.setAttribute('role', 'status');
+    toolbar.append(select, search);
+    content.append(toolbar, caption, list, result);
+    details.append(summary, content);
+
+    function draw() {
+      const chart = charts[Number(select.value)];
+      const key = search.value.trim().toLocaleLowerCase();
+      caption.replaceChildren();
+      const release = showDateTime(chart.released_at, '榜期 ');
+      const collected = showDateTime(chart.captured_at, '采集 ');
+      caption.append([release, collected].filter(Boolean).join(' · '));
+      if (chart.url) caption.append(' ', link(chart.url, '榜单来源', 'ext'));
+      const matching = chart.tracks.filter((row) => !key || [row.title, ...row.artists].join(' ').toLocaleLowerCase().includes(key));
+      list.replaceChildren(...matching.map((row) => {
+        const rank = el('li');
+        const track = el('span', '', row.title);
+        if (row.artists.length) track.append(el('small', 'meta', ' · ' + row.artists.join('、')));
+        rank.append(el('span', 'chart-rank', row.rank), track);
+        return rank;
+      }));
+      list.setAttribute('aria-label', chart.name);
+      result.textContent = key ? '找到 ' + matching.length + ' 条，共 ' + chart.tracks.length + ' 条' : '共 ' + chart.tracks.length + ' 条';
+    }
+    select.addEventListener('change', draw);
+    search.addEventListener('input', draw);
+    draw();
+    return details;
+  }
+
+  const musicPlatforms = ['抖音', '汽水音乐', '网易云音乐'];
+
+  function platformGrid(daily, words) {
+    const grid = el('div', 'music-grid day-platforms');
+    for (const platform of musicPlatforms) {
+      const card = el('section', 'card');
+      const heading = el('header', 'group-head');
+      heading.append(el('h3', '', platform));
+      card.append(heading);
+      const list = el('ul', 'ranked');
+      if (words) {
+        for (const w of daily.words.filter(w => w.platform === platform)) {
+          const row = el('li');
+          row.append(link(w.url, w.word, 'ext'), el('p', 'meta', w.kind + ' · ' + w.metric));
+          const evidence = el('p', 'meta', showDateTime(w.at) + ' · ');
+          evidence.append(link(w.source, '来源'));
+          if (w.board) evidence.append(' · ', link(w.board, '汽水榜位'));
+          row.append(evidence);
+          list.append(row);
+        }
+      } else {
+        const board = daily.platforms[platform];
+        if (board) {
+          for (const track of board.rows) {
+            const row = el('li');
+            row.append(link(track.url, '#' + track.rank + '　' + track.title, 'ext'), el('p', 'meta', track.artist));
+            list.append(row);
+          }
+          const source = el('p', 'note', showDateTime(board.at, '快照 ') + ' · ');
+          source.append(link(board.url, '热歌榜'));
+          if (board.release) source.append(' · ' + showDateTime(board.release, '榜期 '));
+          card.append(source);
+        }
+      }
+      if (list.children.length) card.append(list);
+      else card.append(el('p', 'empty', '本日暂无可核实记录。'));
+      grid.append(card);
+    }
+    return grid;
+  }
+
+  function dailySongs(daily) {
+    const section = el('section', 'card daily-songs');
+    const head = el('header', 'group-head');
+    head.append(el('h3', '', '当天升温曲目'), el('span', 'meta', daily.songs.length + ' / 10 首'));
+    section.append(head);
+    const list = el('ol', 'ranked');
+    for (const song of daily.songs) {
+      const row = el('li');
+      row.append(link(song.url, '《' + song.song + '》', 'ext'),
+        el('p', 'meta', [song.artist, song.kind, song.platform].join(' · ')), el('p', '', song.detail));
+      const timing = el('p', 'meta', song.growth.start.slice(11,19) + '–' + song.growth.end.slice(11,19) + ' 北京时间');
+      if (song.source) timing.append(' · ', link(song.source, '榜位来源'));
+      row.append(timing);
+      list.append(row);
+    }
+    if (!list.children.length) section.append(el('p', 'empty', '等待当天第二个有效观测点。'));
+    section.append(list);
+    return section;
+  }
+
+  function drawMusic(report) {
+    const {music} = report;
+    const groups = Object.entries(categories);
+    const total = groups.reduce((sum, [key]) => sum + (music.groups[key] || []).length, 0);
+    const title = header('热门音乐', report, total + ' 首精选 · ' + music.charts.length + ' 张榜');
+    const mobile = el('nav', 'mobile-groups');
+    mobile.setAttribute('aria-label', '音乐精选分类');
+    const grid = el('div', 'music-grid');
+    for (const [key, label] of groups) {
+      const jump = el('a', '', label);
+      jump.href = '#category-' + key;
+      jump.addEventListener('click', (event) => {
+        event.preventDefault();
+        byId('category-' + key).scrollIntoView();
+      });
+      mobile.append(jump);
+      grid.append(group(key, label, music.groups[key] || []));
+    }
+    const panel = byId('music');
+    panel.replaceChildren(title);
+    if (report.daily) {
+      panel.append(platformGrid(report.daily, false));
+      const picks = dailySongs(report.daily);
+      picks.id = 'day-songs';
+      panel.append(picks);
+    }
+    panel.append(mobile, grid);
+    if (music.charts.length) panel.append(chartDrawer(music.charts));
+    addNote(panel, music.note);
+    return total;
+  }
+
+  function drawTopics(report) {
+    const {topics} = report;
+    const panel = byId('topics');
+    const count = topics.items.length + (report.daily?.words.length || 0);
+    panel.replaceChildren(header(report.daily ? '当天热词与话题' : '热点话题和热梗', report, count + ' 条'));
+    if (report.daily) {
+      panel.append(platformGrid(report.daily, true));
+      addNote(panel, topics.note);
+      panel.append(dailySongs(report.daily));
+      if (topics.items.length) panel.append(el('h3', 'group-head', '观众点歌与原帖'));
+    }
+    if (topics.items.length) {
+      const list = el('ul', 'topic-list card');
+      for (const item of topics.items) {
+        const title = el('h3', 'topic-name');
+        title.append(link(item.url, item.title, 'ext'));
+        const intro = el('div');
+        intro.append(title, el('p', 'meta reason', item.reason));
+        const stats = el('div', 'topic-aside');
+        if (item.likes !== null && item.likes !== undefined && item.likes !== '') {
+          const count = el('p', 'topic-count', displayCount(item.likes));
+          count.append(el('small', '', ' 赞'));
+          stats.append(count);
+        }
+        const timing = [item.extra, showDateTime(item.published_at, '发布 '), showDateTime(item.checked_at, '核对 ')].filter(Boolean);
+        stats.append(el('p', 'meta', timing.join(' · ')));
+        const row = el('li');
+        row.append(intro, stats);
+        list.append(row);
+      }
+      panel.append(list);
+      addNote(panel, topics.note);
+    } else if (!report.daily) {
+      panel.append(el('p', 'card empty', topics.note || '本期暂无已核话题。'));
+    }
+    return count;
+  }
+
+  function hasFourMetrics(item) {
+    return ['likes', 'comments', 'saves', 'shares'].every((key) => item[key] !== undefined && item[key] !== null && item[key] !== '');
+  }
+
+  function drawVideos(report) {
+    const {videos} = report;
+    const entries = videos.items.filter(hasFourMetrics);
+    const panel = byId('video');
+    panel.replaceChildren(header(report.daily ? '当天升温的弹唱、翻唱与原创' : '可复拍视频', report, entries.length + (report.daily ? ' / 10 条' : ' 条 · 赞评藏转齐全')));
+    if (!entries.length) {
+      panel.append(el('p', 'card empty', videos.note || '本期暂无四项互动齐全且符合条件的作品。'));
+      return 0;
+    }
+    if (videos.note) panel.append(el('p', 'card empty', videos.note));
+    const list = el('ul', 'video-list card');
+    if (videos.note) list.style.marginTop = '9px';
+    for (const item of entries) {
+      const row = el('li');
+      const intro = el('div');
+      const title = el('h3', 'video-name');
+      title.append(link(item.url, item.title, 'ext'));
+      const meta = [item.author, showDateTime(item.published_at, '发布 '), showDateTime(item.checked_at, '核对 ')].filter(Boolean).join(' · ');
+      const status = el('p', 'meta video-status', item.status === 'new' ? '新入选' : '原帖复核');
+      status.dataset.kind = item.status;
+      intro.append(status, title, el('p', 'meta reason', meta));
+      if (item.growth) intro.append(el('p', 'meta', item.platform + ' · ' + item.kind));
+      const numbers = el('div');
+      const stats = el('dl', 'stats');
+      for (const [key, label] of [['likes', '点赞'], ['comments', '评论'], ['saves', '收藏'], ['shares', '分享']]) {
+        const stat = el('div');
+        stat.append(el('dt', '', label), el('dd', '', displayCount(item[key])));
+        stats.append(stat);
+      }
+      numbers.append(stats, el('p', 'meta reason', item.reason));
+      row.append(intro, numbers);
+      list.append(row);
+    }
+    panel.append(list);
+    if (videos.earlier?.length) {
+      const history = el('details','card sources');
+      history.append(el('summary','','当天已核的其他作品（' + videos.earlier.length + ' 条）'));
+      for (const v of videos.earlier) {
+        const row = el('p','note');
+        row.append(link(v.url,v.title), ' · ' + showDateTime(v.checked_at, '核对 '));
+        history.append(row);
+      }
+      panel.append(history);
+    }
+    return entries.length;
+  }
+
+  function cabinStatus(section) {
+    if (!section) return '这一天尚无小屋采集记录。';
+    if (!section.pages_checked && !section.entries.length) return '本轮未能读取可核实的作品页。';
+    if (!section.entries.length) return '已核对的公开作品中，暂未找到当日发布的小屋内容。';
+    return '门店、驻唱与观众的公开作品，按点赞数由高到低排列。';
+  }
+
+  function drawCabin(report) {
+    const panel = byId('cabin');
+    const section = report.cabin;
+    const entries = (section?.entries || []).slice(0, 10);
+    const heading = el('header', 'section-head');
+    heading.append(el('h2', '', '热点音乐监视所（大冰的小屋）'), el('p', 'meta',
+      entries.length + ' / 10 条' + (section ? ' · ' + showDateTime(section.checked_at, '核对 ') : '')));
+    panel.replaceChildren(heading);
+    addNote(panel, '大冰的小屋 · 抖音 · 北京时间 ' + report.date + ' 当天发布');
+    addNote(panel, cabinStatus(section));
+    if (entries.length) {
+      const list = el('ol','card ranked');
+      for (const [i,item] of entries.entries()) {
+        const row = el('li');
+        const title = el('h3','video-name');
+        title.append(link(item.url, (i+1) + '. ' + item.title, 'ext'));
+        row.append(title, el('p','meta', item.author + ' · ' + showDateTime(item.published_at, '发布 ')),
+          el('p','', displayCount(item.likes) + ' 赞 · ' + showDateTime(item.checked_at, '核对 ')));
+        list.append(row);
+      }
+      panel.append(list);
+    }
+    if (section) addNote(panel, '本轮核对 ' + section.pages_checked + ' 个作品页，涉及 ' +
+      section.authors_checked + ' 位小屋相关作者。' + (section.failed ? '另有 ' + section.failed + ' 个作品页未取得可核实详情。' : ''));
+    const source = el('p','note');
+    source.append(link('https://www.douyin.com/search/' + encodeURIComponent('大冰的小屋'), '去抖音查看小屋相关作品', 'ext'));
+    panel.append(source);
+    return entries.length;
+  }
+
+  function saveJson(fileName, value) {
+    const data = new Blob([JSON.stringify(value, null, 2) + '\n'], {type: 'application/json'});
+    const url = URL.createObjectURL(data);
+    const download = el('a', '', '');
+    download.href = url;
+    download.download = fileName;
+    document.body.append(download);
+    download.click();
+    download.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+
+  const chapters = ai ? aiChapters : [
+    {name:'多榜热歌', pane:'music', group:'multi'},
+    {name:'飙升新声', pane:'music', group:'rising'},
+    {name:'热词与话题', pane:'topics'},
+    {name:'弹唱现场', pane:'video'},
+    {name:'热点音乐监视所（大冰的小屋）', pane:'cabin'},
+  ];
+  const stage = byId('gallery-stage');
+  const thumbnails = Array.from(document.querySelectorAll('[data-slide]'));
+  const stepAngle = 360 / chapters.length;
+  stage.style.setProperty('--gallery-step', stepAngle + 'deg');
+  stage.style.setProperty('--gallery-radius', String(0.5 / Math.tan(Math.PI / chapters.length)));
+  byId('edition').style.setProperty('--chapters', String(chapters.length));
+  let rotation = 0;
+  const currentChapter = () => ((rotation % chapters.length) + chapters.length) % chapters.length;
+
+  function drawEdition(report) {
+    const index = currentChapter();
+    const chapter = chapters[index];
+    byId('edition').hidden = false;
+    const published = new Date(report.updated_at);
+    byId('edition-time').textContent = report.date.replaceAll('-', '.');
+    byId('edition-time').dateTime = report.date;
+    const hour = Number(published.toLocaleString('en-GB', {timeZone:'Asia/Shanghai', hour:'2-digit', hourCycle:'h23'}));
+    byId('edition-period').textContent = ai ? '12:00 日报 · 北京时间' : hour < 12 ? '早间播报' : hour >= 18 ? '晚间播报' : '日间播报';
+    byId('edition-lead').textContent = chapter.name;
+    let headline, detail;
+    if (ai) {
+      const checked = report.resets.filter(monitor => monitor.status === 'checked').length;
+      const event = activeReset(report);
+      const counts = [checked + '/' + report.resets.length, ...aiChapters.slice(1).map(entry => aiRows(report, entry.pane).length)];
+      [...byId('cube').children].forEach((face, i) => {
+        face.replaceChildren(el('strong', '', counts[i]), el('span', '', i === 0 ? '已核对平台' : aiChapters[i].name + ' · 条'));
+      });
+      if (index === 0) {
+        const label = event?.status === 'announced' ? '重置预告' : event?.kind === 'card' ? '重置卡' : '额度已重置';
+        headline = event ? event.service + ' ' + label : checked === report.resets.length && checked ? '额度重置动态' : '重置消息核对中';
+        detail = event ? [event.summary, event.expires_at && showDateTime(event.expires_at, '截止 ')].filter(Boolean).join(' · ')
+          : report.resets[0]?.notice;
+      } else {
+        const rows = aiRows(report, chapter.pane);
+        headline = chapter.name + ' ' + rows.length + ' 条';
+        detail = rows.find(item => item.selected)?.title || rows[0]?.title || report.coverage.note;
+      }
+    } else if (chapter.pane === 'cabin') {
+      const top = report.cabin?.entries[0];
+      headline = '大冰的小屋';
+      detail = top ? top.title + ' · ' + top.author + ' · ' + displayCount(top.likes) + ' 赞' : cabinStatus(report.cabin);
+    } else if (report.daily && chapter.pane === 'topics' && report.daily.words.length) {
+      const w = report.daily.words[0];
+      headline = w.word;
+      detail = w.platform + ' · ' + w.kind + ' · ' + w.metric;
+    } else if (report.daily && chapter.group === 'rising') {
+      const song = report.daily.songs[0];
+      headline = song ? song.song : '等待日内增长数据';
+      detail = song ? song.platform + ' · ' + song.kind + ' · ' + song.detail : '';
+    } else {
+      const songs = report.music.groups[chapter.group] || [];
+      const posts = chapter.pane === 'topics' ? report.topics.items : report.videos.items.filter(hasFourMetrics);
+      const item = chapter.group ? songs[0] : posts[0];
+      headline = item ? item.title : (chapter.group ? '本期暂无入选曲目' : '本期原帖待核');
+      if (chapter.group && item) {
+        detail = [item.artist, (item.ranks || []).slice(0,2).map(row => row.label + ' #' + row.rank).join(' · ')].filter(Boolean).join('　/　');
+      } else if (item) {
+        detail = item.reason;
+      } else {
+        detail = chapter.group ? report.music.note : (chapter.pane === 'topics' ? report.topics.note : report.videos.note);
+      }
+    }
+    byId('edition-heading').textContent = headline;
+    byId('edition-heading').classList.toggle('long-title', headline.length > 20);
+    byId('edition-heading').classList.toggle('cabin-title', chapter.pane === 'cabin');
+    byId('edition-detail').textContent = detail || '';
+    byId('cube').style.setProperty('--turn', (-stepAngle * rotation) + 'deg');
+    stage.dataset.face = String(index);
+    byId('face-count').textContent = String(index + 1).padStart(2,'0') + ' / ' + String(chapters.length).padStart(2,'0');
+    Array.from(byId('cube').children).forEach((face,i) => face.classList.toggle('current', i === index));
+    thumbnails.forEach((button,i) => button.setAttribute('aria-pressed', String(i === index)));
+  }
+
+  function turnGallery(steps) {
+    rotation += steps;
+    drawEdition(reports[activeDay]);
+  }
+
+  function chooseChapter(index) {
+    let distance = index - currentChapter();
+    if (Math.abs(distance) > chapters.length / 2) distance -= Math.sign(distance) * chapters.length;
+    turnGallery(distance);
+  }
+  thumbnails.forEach((button, index) => button.addEventListener('click', () => chooseChapter(index)));
+  byId('gallery-prev').addEventListener('click', () => turnGallery(-1));
+  byId('gallery-next').addEventListener('click', () => turnGallery(1));
+  stage.addEventListener('keydown', event => {
+    const directions = {ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1};
+    if (directions[event.key]) {
+      event.preventDefault();
+      turnGallery(directions[event.key]);
+    }
+  });
+  let lastWheel = 0;
+  stage.addEventListener('wheel', event => {
+    if (event.ctrlKey) return;
+    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    const direction = Math.sign(delta);
+    const target = currentChapter() + direction;
+    if (!direction || target < 0 || target >= chapters.length) return;
+    event.preventDefault();
+    const now = performance.now();
+    if (Math.abs(delta) < 4 || (lastWheel && now - lastWheel < 620)) return;
+    lastWheel = now;
+    turnGallery(direction);
+  }, {passive:false});
+
+  let drag = null;
+  stage.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    drag = {x:event.clientX, y:event.clientY};
+    stage.setPointerCapture(event.pointerId);
+  });
+  stage.addEventListener('pointercancel', () => { drag = null; });
+  stage.addEventListener('pointerup', event => {
+    if (!drag) return;
+    const dx = event.clientX - drag.x;
+    const dy = event.clientY - drag.y;
+    drag = null;
+    if (Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(dy)) turnGallery(dx < 0 ? 1 : -1);
+  });
+  byId('edition-open').addEventListener('click', () => {
+    const chapter = chapters[currentChapter()];
+    showPane(chapter.pane);
+    writeRoute();
+    const target = chapter.group === 'rising' && byId('day-songs') ? byId('day-songs') : byId(chapter.group ? 'category-' + chapter.group : chapter.pane);
+    target.scrollIntoView({block:'start', behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+  });
+
+  function drawSources(report) {
+    const sources = byId('sources');
+    const body = sources.querySelector('.source-body');
+    body.replaceChildren();
+    if (ai) addNote(body, showDateTime(report.coverage.checked_at, 'AIHot 资讯核对 ') + ' · ' + aiWindowLabel(report));
+    for (const note of report.notes || []) addNote(body, note);
+    if (report.sources?.length) {
+      const list = el('ul', 'source-links');
+      for (const entry of report.sources) {
+        const row = el('li');
+        row.append(link(entry.url, entry.label));
+        list.append(row);
+      }
+      body.append(list);
+    }
+    const button = el('button', 'control', '导出这一天的数据');
+    button.type = 'button';
+    button.addEventListener('click', () => saveJson(report.date + '.json', report));
+    const controls = el('p', 'note');
+    controls.append(button);
+    body.append(controls);
+    sources.hidden = false;
+  }
+
+  function writeRoute() {
+    const route = new URLSearchParams({date: reports[activeDay].date, panel: activePane});
+    location.hash = route.toString();
+  }
+
+  function showPane(value, animate = true) {
+    activePane = value;
+    ids.forEach((id, index) => {
+      const active = value === id;
+      const panel = byId(id);
+      tabs[index].setAttribute('aria-selected', String(active));
+      tabs[index].tabIndex = active ? 0 : -1;
+      panel.hidden = !active;
+      panel.classList.remove('appear');
+      if (active && animate) {
+        requestAnimationFrame(() => { if (activePane === id) panel.classList.add('appear'); });
+      }
+    });
+  }
+
+  function showDay(index) {
+    if (index === activeDay) return;
+    activeDay = index;
+    const report = reports[index];
+    dateChoice.value = report.date;
+    older.disabled = index + 1 >= reports.length;
+    newer.disabled = index === 0;
+    const counts = ai ? [drawResets(report), ...aiChapters.slice(1).map(chapter => drawAiNews(report, chapter))]
+      : [drawMusic(report), drawTopics(report), drawVideos(report), drawCabin(report)];
+    const units = ai ? [' 平台', ' 条', ' 条', ' 条'] : [' 首', ' 条', ' 条', ' 条'];
+    counts.forEach((count, i) => { tabs[i].querySelector('small').textContent = count + units[i]; });
+    drawSources(report);
+    drawEdition(report);
+  }
+
+  function dateChanged(index) {
+    if (index < 0 || index >= reports.length) return;
+    showDay(index);
+    writeRoute();
+    window.scrollTo(0, 0);
+  }
+
+  function readRoute() {
+    const route = new URLSearchParams(location.hash.slice(1));
+    const dated = reports.findIndex((report) => report.date === route.get('date'));
+    const requested = route.get('panel');
+    const pane = ids.includes(requested) ? requested : ids[0];
+    showDay(dated >= 0 ? dated : 0);
+    if (activePane !== pane) showPane(pane, false);
+    if (chapters[currentChapter()].pane !== pane) chooseChapter(chapters.findIndex(chapter => chapter.pane === pane));
+  }
+
+  function tidyTheme(value) {
+    const result = {};
+    for (const [key, choices] of Object.entries(themeChoices)) {
+      result[key] = choices.includes(value?.[key]) ? value[key] : choices[0];
+    }
+    if (/^#[\da-f]{6}$/i.test(value?.accent || '')) result.accent = value.accent.toLowerCase();
+    return result;
+  }
+
+  const defaultTheme = tidyTheme(payload.theme);
+  const storageKey = 'music-workbench:' + location.pathname + ':' + JSON.stringify(defaultTheme);
+  let selectedTheme = defaultTheme;
+
+  function hexLuminance(hex) {
+    const channels = [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16) / 255);
+    const [r, g, b] = channels.map((value) => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4);
+    return .2126 * r + .7152 * g + .0722 * b;
+  }
+
+  function applyTheme(setting) {
+    selectedTheme = tidyTheme(setting);
+    const accent = selectedTheme.accent || presetAccent[selectedTheme.preset];
+    const level = hexLuminance(accent);
+    const root = document.documentElement;
+    Object.keys(themeChoices).forEach((key) => { root.dataset[key] = selectedTheme[key]; });
+    root.style.setProperty('--accent', accent);
+    root.style.setProperty('--accent-ink', level > .179 ? '#140f07' : '#fffaf0');
+    const contrast = selectedTheme.preset === 'paper' ? 1 / (level + .05) : (level + .05) / .065;
+    root.style.setProperty('--accent-text', contrast < 4.5 ? 'var(--ink)' : accent);
+    themeFields.forEach((key) => { byId('theme-' + key).value = key === 'accent' ? accent : selectedTheme[key]; });
+  }
+
+  function rememberTheme() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(selectedTheme));
+      byId('theme-feedback').textContent = '已保存到当前浏览器。导出可带走。';
+    } catch {
+      byId('theme-feedback').textContent = '外观已预览，可导出带走。';
+    }
+  }
+
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved) selectedTheme = JSON.parse(saved);
+  } catch {}
+  applyTheme(selectedTheme);
+  for (const key of themeFields) {
+    byId('theme-' + key).addEventListener('change', (event) => {
+      const next = {...selectedTheme, [key]: event.target.value};
+      if (key === 'preset') delete next.accent;
+      applyTheme(next);
+      rememberTheme();
+    });
+  }
+  byId('theme-reset').addEventListener('click', () => {
+    applyTheme(defaultTheme);
+    rememberTheme();
+  });
+  byId('theme-export').addEventListener('click', () => saveJson('工作台风格.json', selectedTheme));
+
+  if (!reports.length) {
+    byId('archive-empty').hidden = false;
+    byId('navigation').hidden = true;
+    byId(ids[0]).hidden = true;
+    dateChoice.disabled = older.disabled = newer.disabled = true;
+    return;
+  }
+
+  for (const report of reports) {
+    const option = el('option', '', report.date);
+    option.value = report.date;
+    dateChoice.append(option);
+  }
+  dateChoice.addEventListener('change', () => dateChanged(dateChoice.selectedIndex));
+  older.addEventListener('click', () => dateChanged(activeDay + 1));
+  newer.addEventListener('click', () => dateChanged(activeDay - 1));
+  tabs.forEach((button, index) => {
+    button.addEventListener('click', () => {
+      if (activePane === ids[index]) return;
+      showPane(ids[index]);
+      writeRoute();
+      byId(activePane).scrollIntoView({block: 'start'});
+    });
+    button.addEventListener('keydown', (event) => {
+      const destinations = {ArrowLeft: (index + ids.length - 1) % ids.length, ArrowRight: (index + 1) % ids.length, Home: 0, End: ids.length - 1};
+      if (!Object.hasOwn(destinations, event.key)) return;
+      event.preventDefault();
+      const selected = tabs[destinations[event.key]];
+      selected.click();
+      selected.focus({preventScroll: true});
+    });
+  });
+  window.addEventListener('hashchange', readRoute);
+  readRoute();
+})();
+</script>
+</body>
+</html>
