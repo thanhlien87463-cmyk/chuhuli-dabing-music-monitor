@@ -1,5 +1,5 @@
 interface:
   display_name: "热点音乐监视所（大冰的小屋）"
-  short_description: "采集三平台音乐热点、弹唱现场与大冰的小屋公开作品，生成日报"
+  short_description: "为音乐发烧友、翻唱和弹唱博主追踪三平台热歌话题、现场视频热度及全国大冰的小屋当日人气作品"
   icon_small: "./assets/cabin-logo.jpg"
   default_prompt: "使用 $chuhuli-dabing-music-monitor 生成今天的音乐热点日报。"
