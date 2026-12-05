@@ -2,9 +2,9 @@
 name: chuhuli-dabing-music-monitor
 display_name: 热点音乐监视所（大冰的小屋）
 display_name_en: Music Trend Monitor (Da Bing’s Cabin)
-description: 输入「热点」或技能名，采集音乐热歌、弹唱和翻唱话题，核实大冰的小屋抖音现场，生成可按日期回看的日报。
-description_zh: 追踪抖音、汽水音乐与网易云音乐热歌，整理当日升温曲目、弹唱现场和大冰的小屋人气作品。
-description_en: Track music trends across Douyin, Qishui Music and NetEase Cloud Music. Verify acoustic performances and public posts from Da Bing’s Cabin in a dated dashboard.
+description: 面向音乐发烧友和音乐、翻唱、弹唱博主。输入「热点」或技能名，追踪抖音、汽水音乐和网易云音乐的热搜歌曲与音乐话题，比较曲目和现场视频的日内热度变化，查找全国大冰的小屋当天发布的抖音人气作品，生成可按日期回看的日报。
+description_zh: 音乐热点工作台，适合音乐发烧友及音乐、翻唱、弹唱博主。每日汇总抖音、汽水音乐和网易云音乐的热搜歌曲、弹唱与翻唱话题、升温曲目和现场视频热度，按公开点赞数精选全国大冰的小屋门店、驻唱和观众当天发布的抖音作品。
+description_en: A daily music trend dashboard for music enthusiasts, cover artists, and acoustic performers. Follow trending songs and topics on Douyin, Qishui Music, and NetEase Cloud Music, compare gains for songs and performance videos, and discover popular public Douyin posts from Da Bing’s Cabin venues, resident musicians, and audiences across China.
 examples_zh:
   - 生成今天的音乐热点日报，看看哪些歌值得弹唱。
   - 查看今天大冰的小屋有哪些热门现场，附抖音原帖。
